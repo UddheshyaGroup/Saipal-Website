@@ -398,6 +398,92 @@ export const cmsService = {
     cmsBus.notifyChange("gallery");
   },
 
+  // ── EXAMS (College Exam Schedules, Notices, News) ───────────
+  getExams: async (division = "college") => {
+    const data = await pub(`/cms/exams${division && division !== "all" ? `?division=${division}` : ""}`);
+    return normalize(data);
+  },
+  saveExam: async (exam, targetDivision = "college") => {
+    const division = exam.division || targetDivision;
+    const isNew = !exam.id;
+    const result = await api(isNew ? "/cms/exams" : `/cms/exams/${exam.id}`, isNew ? "POST" : "PUT", { ...exam, division });
+    cmsBus.notifyChange("exams");
+    return normalize(result);
+  },
+  saveExamWithFile: async (exam, file, targetDivision = "college") => {
+    const division = exam.division || targetDivision;
+    const isNew = !exam.id;
+    const formData = new FormData();
+    formData.append("attachment", file);
+    formData.append("title", exam.title || "");
+    formData.append("type", exam.type || "schedule");
+    formData.append("program", exam.program || "All College");
+    formData.append("examDate", exam.examDate || "");
+    formData.append("publishedDate", exam.publishedDate || "");
+    formData.append("description", exam.description || "");
+    formData.append("division", division);
+    formData.append("status", exam.status || "published");
+    const endpoint = isNew ? "/cms/exams" : `/cms/exams/${exam.id}`;
+    const result = await apiUpload(endpoint, isNew ? "POST" : "PUT", formData);
+    cmsBus.notifyChange("exams");
+    return normalize(result);
+  },
+  deleteExam: async (id) => {
+    await api(`/cms/exams/${id}`, "DELETE");
+    cmsBus.notifyChange("exams");
+  },
+  getExamAttachmentUrl: (id, { inline = true } = {}) => {
+    const params = new URLSearchParams();
+    if (inline) params.set("inline", "1");
+    return `${API_BASE_URL}/cms/exams/${id}/download?${params.toString()}`;
+  },
+
+  // ── ACADEMIC CALENDAR ───────────────────────────────────────
+  getAcademicCalendars: async (division = "college") => {
+    const data = await pub(`/cms/academic-calendar?division=${division}`);
+    return normalize(data);
+  },
+  getActiveAcademicCalendar: async (division = "college") => {
+    const list = await cmsService.getAcademicCalendars(division);
+    return list.find((c) => c.isActive) || list[0] || null;
+  },
+  saveAcademicCalendar: async (calendar, targetDivision = "college") => {
+    const division = calendar.division || targetDivision;
+    const isNew = !calendar.id;
+    const result = await api(
+      isNew ? "/cms/academic-calendar" : `/cms/academic-calendar/${calendar.id}`,
+      isNew ? "POST" : "PUT",
+      { ...calendar, division }
+    );
+    cmsBus.notifyChange("academicCalendar");
+    return normalize(result);
+  },
+  saveAcademicCalendarWithFile: async (calendar, file, targetDivision = "college") => {
+    const division = calendar.division || targetDivision;
+    const isNew = !calendar.id;
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("title", calendar.title || "College Academic Calendar");
+    formData.append("academicYear", calendar.academicYear || "");
+    formData.append("description", calendar.description || "");
+    formData.append("division", division);
+    formData.append("isActive", String(calendar.isActive ?? true));
+    const endpoint = isNew ? "/cms/academic-calendar" : `/cms/academic-calendar/${calendar.id}`;
+    const result = await apiUpload(endpoint, isNew ? "POST" : "PUT", formData);
+    cmsBus.notifyChange("academicCalendar");
+    return normalize(result);
+  },
+  deleteAcademicCalendar: async (id) => {
+    await api(`/cms/academic-calendar/${id}`, "DELETE");
+    cmsBus.notifyChange("academicCalendar");
+  },
+  getAcademicCalendarFileUrl: (id, { inline = false, division = "college" } = {}) => {
+    const params = new URLSearchParams({ division });
+    if (id) params.set("id", id);
+    if (inline) params.set("inline", "1");
+    return `${API_BASE_URL}/cms/academic-calendar/download?${params.toString()}`;
+  },
+
   // ── FACILITIES & CLUBS (no DB model yet — keep in memory) ───
   getFacilities: async () => [],
   getClubs: async () => [],

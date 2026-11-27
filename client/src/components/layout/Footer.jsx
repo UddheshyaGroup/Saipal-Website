@@ -107,6 +107,8 @@ export default function Footer() {
                 </Link>
                 <div className="flex flex-col text-xs text-blue-100/70 space-y-1 pl-2">
                   <Link to="/college/programs" className="hover:text-accent transition">• Cambridge A-Levels & NEB +2</Link>
+                  <Link to="/college/exams" className="hover:text-accent transition">• Exams &amp; Schedules</Link>
+                  <Link to="/college/academic-calendar" className="hover:text-accent transition">• Academic Calendar</Link>
                   <Link to="/college/scholarships" className="hover:text-accent transition">• Merit Scholarships & Aid</Link>
                 </div>
               </div>

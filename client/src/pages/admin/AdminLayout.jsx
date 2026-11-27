@@ -21,6 +21,8 @@ import {
   School,
   ArrowLeft,
   Images,
+  ClipboardList,
+  Calendar,
 } from "lucide-react";
 
 import PortalSelector from "./PortalSelector";
@@ -30,6 +32,8 @@ import BlogManager from "./modules/BlogManager";
 import NewsManager from "./modules/NewsManager";
 import FacultyManager from "./modules/FacultyManager";
 import ProgramsManager from "./modules/ProgramsManager";
+import ExamManager from "./modules/ExamManager";
+import AcademicCalendarManager from "./modules/AcademicCalendarManager";
 import ScholarshipsManager, {
   FacilitiesManager,
   TestimonialsManager,
@@ -41,6 +45,8 @@ import GalleryManager from "./modules/GalleryManager";
 const pathToModuleMap = {
   dashboard: "overview",
   notices: "notices",
+  exams: "exams",
+  "academic-calendar": "academicCalendar",
   blogs: "blogs",
   news: "news",
   faculty: "faculty",
@@ -54,6 +60,8 @@ const pathToModuleMap = {
 const moduleToPathMap = {
   overview: "dashboard",
   notices: "notices",
+  exams: "exams",
+  academicCalendar: "academic-calendar",
   blogs: "blogs",
   news: "news",
   faculty: "faculty",
@@ -97,9 +105,11 @@ export default function AdminLayout() {
     const div = selectedDivision === "school" ? "School" : "College";
 
     const MODULE_TITLES = {
-      overview:     `${div} Admin — Dashboard`,
-      notices:      `${div} Admin — Notices & Tickers`,
-      blogs:        `${div} Admin — Blog Articles`,
+      overview:         `${div} Admin — Dashboard`,
+      notices:          `${div} Admin — Notices & Tickers`,
+      exams:            `${div} Admin — Exams & Schedules`,
+      academicCalendar: `${div} Admin — Academic Calendar`,
+      blogs:            `${div} Admin — Blog Articles`,
       news:         `${div} Admin — News Articles`,
       faculty:      `${div} Admin — Faculty Directory`,
       programs:     `${div} Admin — Academic Programs`,
@@ -135,6 +145,10 @@ export default function AdminLayout() {
   const navItems = [
     { id: "overview",     label: "Dashboard Overview",                              icon: LayoutDashboard },
     { id: "notices",      label: "Notices & Tickers",                               icon: Bell },
+    ...(!isSchool ? [
+      { id: "exams",            label: "Exams & Schedules",   icon: ClipboardList },
+      { id: "academicCalendar", label: "Academic Calendar",   icon: Calendar },
+    ] : []),
     { id: "blogs",        label: "Blog Articles",                                   icon: FileText },
     { id: "news",         label: "News Articles",                                   icon: Newspaper },
     { id: "faculty",      label: "Faculty Directory",                               icon: Users },
@@ -142,7 +156,9 @@ export default function AdminLayout() {
     ...(isSchool ? [{ id: "scholarships", label: "Scholarships & Aid", icon: Award }] : []),
     { id: "gallery",      label: "Gallery",                                         icon: Images },
     { id: "testimonials", label: isSchool ? "Parent Testimonials" : "Community Reviews", icon: Quote },
-    { id: "chatbot",      label: "AI Chatbot FAQ",                                  icon: HelpCircle },
+    // Saipal AI bot commented out for College section; preserved for School
+    // { id: "chatbot",      label: "AI Chatbot FAQ",                                  icon: HelpCircle },
+    ...(isSchool ? [{ id: "chatbot", label: "AI Chatbot FAQ", icon: HelpCircle }] : []),
   ];
 
   return (
@@ -260,6 +276,8 @@ export default function AdminLayout() {
           />
         )}
         {activeModule === "notices" && <NoticesManager division={selectedDivision} />}
+        {activeModule === "exams" && !isSchool && <ExamManager division={selectedDivision} />}
+        {activeModule === "academicCalendar" && !isSchool && <AcademicCalendarManager division={selectedDivision} />}
         {activeModule === "blogs" && <BlogManager division={selectedDivision} />}
         {activeModule === "news" && <NewsManager division={selectedDivision} />}
         {activeModule === "faculty" && <FacultyManager division={selectedDivision} />}
@@ -268,7 +286,9 @@ export default function AdminLayout() {
         {activeModule === "gallery" && <GalleryManager division={selectedDivision} />}
         {activeModule === "facilities" && <FacilitiesManager division={selectedDivision} />}
         {activeModule === "testimonials" && <TestimonialsManager division={selectedDivision} />}
-        {activeModule === "chatbot" && <AdminFaqManager division={selectedDivision} />}
+        {/* Saipal AI bot commented out for College section */}
+        {/* {activeModule === "chatbot" && <AdminFaqManager division={selectedDivision} />} */}
+        {activeModule === "chatbot" && isSchool && <AdminFaqManager division={selectedDivision} />}
         {/* {activeModule === "settings" && <SiteSettingsManager division={selectedDivision} />} */}
       </main>
     </div>

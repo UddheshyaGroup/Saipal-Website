@@ -7,7 +7,7 @@ const facultySchema = new mongoose.Schema({
   experience: { type: String, required: true },
   division: { type: String, enum: ['school', 'college'], required: true },
   department: { type: String, required: true },
-  image: { type: String, required: true }
+  image: { type: String, default: '' }
 }, { timestamps: true });
 
 const Faculty = mongoose.model('Faculty', facultySchema);

@@ -8,6 +8,8 @@ import {
   uploadFacultySchool,
   uploadProgram,
   uploadGallery,
+  uploadExam,
+  uploadCalendar,
 } from '../config/cloudinary.js';
 import { protect } from '../middleware/auth.js';
 import {
@@ -19,7 +21,9 @@ import {
   getScholarships, createScholarship, updateScholarship, deleteScholarship,
   getTestimonials, createTestimonial, updateTestimonial, deleteTestimonial,
   getGalleryAlbums, createGalleryAlbum, updateGalleryAlbum, deleteGalleryAlbum, addPhotoToAlbum, removePhotoFromAlbum,
-  getSiteSettings, updateSiteSettings
+  getSiteSettings, updateSiteSettings,
+  getExams, createExam, updateExam, deleteExam, downloadExamAttachment,
+  getAcademicCalendars, createAcademicCalendar, updateAcademicCalendar, deleteAcademicCalendar, downloadAcademicCalendar
 } from '../controllers/cmsController.js';
 
 const router = express.Router();
@@ -45,6 +49,10 @@ router.get('/scholarships', getScholarships);
 router.get('/testimonials', getTestimonials);
 router.get('/gallery', getGalleryAlbums);
 router.get('/settings', getSiteSettings);
+router.get('/exams', getExams);
+router.get('/exams/:id/download', downloadExamAttachment);
+router.get('/academic-calendar', getAcademicCalendars);
+router.get('/academic-calendar/download', downloadAcademicCalendar);
 
 // ─── PROTECTED ROUTES (Admin CRUD) ───────────────────────────────
 
@@ -99,5 +107,15 @@ router.delete('/gallery/:albumId/photos/:photoId', protect, removePhotoFromAlbum
 
 // Site Settings (no file upload)
 router.put('/settings', protect, updateSiteSettings);
+
+// Exams — routines/attachments go to saipal_media/exams (10 MB, PDF + images)
+router.post('/exams', protect, uploadExam.single('attachment'), createExam);
+router.put('/exams/:id', protect, uploadExam.single('attachment'), updateExam);
+router.delete('/exams/:id', protect, deleteExam);
+
+// Academic Calendar — files go to saipal_media/calendar (15 MB, PDF + images)
+router.post('/academic-calendar', protect, uploadCalendar.single('file'), createAcademicCalendar);
+router.put('/academic-calendar/:id', protect, uploadCalendar.single('file'), updateAcademicCalendar);
+router.delete('/academic-calendar/:id', protect, deleteAcademicCalendar);
 
 export default router;

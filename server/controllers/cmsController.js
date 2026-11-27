@@ -7,7 +7,9 @@ import Scholarship from '../models/Scholarship.js';
 import Testimonial from '../models/Testimonial.js';
 import GalleryAlbum from '../models/GalleryAlbum.js';
 import SiteSettings from '../models/SiteSettings.js';
-import { destroyCloudinaryAsset } from '../config/cloudinary.js';
+import Exam from '../models/Exam.js';
+import AcademicCalendar from '../models/AcademicCalendar.js';
+import { cloudinary, destroyCloudinaryAsset } from '../config/cloudinary.js';
 
 // --- Helper to parse division filter ---
 const getDivisionQuery = (req) => {
@@ -568,5 +570,316 @@ export const updateSiteSettings = async (req, res) => {
     res.json(saved);
   } catch (error) {
     res.status(400).json({ message: error.message });
+  }
+};
+
+// ==========================================
+// 10. EXAM CONTROLLERS (Schedules, Notices, News)
+// ==========================================
+export const getExams = async (req, res) => {
+  try {
+    const query = getDivisionQuery(req);
+    const exams = await Exam.find(query).sort({ createdAt: -1 });
+    res.json(exams);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const createExam = async (req, res) => {
+  try {
+    const examData = { ...req.body };
+    if (req.file) {
+      examData.attachment = req.file.path;
+      examData.attachmentName = req.file.originalname || '';
+    }
+    const exam = new Exam(examData);
+    const saved = await exam.save();
+    res.status(201).json(saved);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const updateExam = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const examData = { ...req.body };
+
+    if (req.file) {
+      const existing = await Exam.findById(id);
+      if (existing?.attachment) {
+        const isRaw = existing.attachment.includes('/raw/');
+        await destroyCloudinaryAsset(existing.attachment, isRaw ? 'raw' : 'image');
+      }
+      examData.attachment = req.file.path;
+      examData.attachmentName = req.file.originalname || '';
+    }
+
+    const updated = await Exam.findByIdAndUpdate(id, examData, { new: true });
+    if (!updated) return res.status(404).json({ message: 'Exam item not found' });
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const deleteExam = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await Exam.findByIdAndDelete(id);
+    if (!deleted) return res.status(404).json({ message: 'Exam item not found' });
+
+    if (deleted.attachment) {
+      const isRaw = deleted.attachment.includes('/raw/');
+      await destroyCloudinaryAsset(deleted.attachment, isRaw ? 'raw' : 'image');
+    }
+
+    res.json({ message: 'Exam item deleted successfully', id });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ==========================================
+// 11. ACADEMIC CALENDAR CONTROLLERS
+// ==========================================
+const detectCalendarFileType = (file, url = '') => {
+  const mime = file?.mimetype || '';
+  const name = (file?.originalname || url || '').toLowerCase();
+  if (mime === 'application/pdf' || name.includes('.pdf')) return 'pdf';
+  if (mime.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(name)) return 'image';
+  return 'pdf';
+};
+
+const normalizeExternalDownloadUrl = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
+  const match =
+    rawUrl.match(/(?:drive|docs)\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+    rawUrl.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/);
+  if (match) {
+    return `https://drive.google.com/uc?export=download&id=${match[1]}`;
+  }
+  return rawUrl;
+};
+
+export const getAcademicCalendars = async (req, res) => {
+  try {
+    const query = getDivisionQuery(req);
+    const calendars = await AcademicCalendar.find(query).sort({ isActive: -1, createdAt: -1 });
+    res.json(calendars);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const createAcademicCalendar = async (req, res) => {
+  try {
+    const data = { ...req.body };
+    const division = data.division || 'college';
+    const isActive = data.isActive === undefined ? true : String(data.isActive) === 'true' || data.isActive === true;
+
+    if (req.file) {
+      data.fileUrl = req.file.path;
+      data.fileName = req.file.originalname || data.fileName || 'Academic-Calendar';
+      data.fileType = detectCalendarFileType(req.file, req.file.path);
+      data.fileSize = req.file.size || 0;
+    } else if (data.fileUrl) {
+      data.fileType = data.fileType || detectCalendarFileType(null, data.fileUrl);
+      if (!data.fileName) {
+        data.fileName = data.fileType === 'pdf' ? 'Academic-Calendar.pdf' : 'Academic-Calendar';
+      }
+    } else {
+      return res.status(400).json({ message: 'Please upload a file or provide a file URL.' });
+    }
+
+    if (isActive) {
+      await AcademicCalendar.updateMany({ division }, { isActive: false });
+    }
+
+    const calendar = new AcademicCalendar({ ...data, division, isActive });
+    const saved = await calendar.save();
+    res.status(201).json(saved);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const updateAcademicCalendar = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = await AcademicCalendar.findById(id);
+    if (!existing) return res.status(404).json({ message: 'Academic calendar not found' });
+
+    const data = { ...req.body };
+
+    if (req.file) {
+      if (existing.fileUrl) {
+        const isRaw = existing.fileUrl.includes('/raw/');
+        await destroyCloudinaryAsset(existing.fileUrl, isRaw ? 'raw' : 'image');
+      }
+      data.fileUrl = req.file.path;
+      data.fileName = req.file.originalname || data.fileName || 'Academic-Calendar';
+      data.fileType = detectCalendarFileType(req.file, req.file.path);
+      data.fileSize = req.file.size || 0;
+    } else if (data.fileUrl && data.fileUrl !== existing.fileUrl) {
+      if (existing.fileUrl) {
+        const isRaw = existing.fileUrl.includes('/raw/');
+        await destroyCloudinaryAsset(existing.fileUrl, isRaw ? 'raw' : 'image');
+      }
+      data.fileType = data.fileType || detectCalendarFileType(null, data.fileUrl);
+    }
+
+    if (data.isActive !== undefined) {
+      const makeActive = String(data.isActive) === 'true' || data.isActive === true;
+      data.isActive = makeActive;
+      if (makeActive) {
+        await AcademicCalendar.updateMany(
+          { division: data.division || existing.division, _id: { $ne: id } },
+          { isActive: false }
+        );
+      }
+    }
+
+    const updated = await AcademicCalendar.findByIdAndUpdate(id, data, { new: true });
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+export const deleteAcademicCalendar = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deleted = await AcademicCalendar.findByIdAndDelete(id);
+    if (!deleted) return res.status(404).json({ message: 'Academic calendar not found' });
+
+    if (deleted.fileUrl) {
+      const isRaw = deleted.fileUrl.includes('/raw/');
+      await destroyCloudinaryAsset(deleted.fileUrl, isRaw ? 'raw' : 'image');
+    }
+
+    res.json({ message: 'Academic calendar deleted successfully', id });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const fetchAssetResponse = async (fileUrl) => {
+  const targetUrl = normalizeExternalDownloadUrl(fileUrl);
+  let upstream = await fetch(targetUrl);
+
+  if (!upstream.ok && targetUrl.includes('res.cloudinary.com')) {
+    const isRaw = targetUrl.includes('/raw/upload/');
+    const resourceType = isRaw ? 'raw' : 'image';
+    const match = isRaw
+      ? targetUrl.match(/\/upload\/(?:v\d+\/)?(.+?)$/)
+      : targetUrl.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);
+
+    if (match) {
+      const publicId = decodeURIComponent(match[1]);
+      const extMatch = targetUrl.match(/\.([a-zA-Z0-9]+)(?:\?|$)/);
+      const format = isRaw ? '' : (extMatch ? extMatch[1] : '');
+
+      // Try Cloudinary authenticated private download API (works even when public PDF delivery is disabled)
+      const privateUrl = cloudinary.utils.private_download_url(publicId, format, {
+        resource_type: resourceType,
+        type: 'upload',
+      });
+      upstream = await fetch(privateUrl);
+
+      if (!upstream.ok) {
+        const signedUrl = cloudinary.url(publicId, {
+          resource_type: resourceType,
+          type: 'upload',
+          sign_url: true,
+          secure: true,
+        });
+        upstream = await fetch(signedUrl);
+      }
+    }
+  }
+
+  return upstream;
+};
+
+export const downloadAcademicCalendar = async (req, res) => {
+  try {
+    const { id, division = 'college', inline } = req.query;
+    const calendar = id
+      ? await AcademicCalendar.findById(id)
+      : await AcademicCalendar.findOne({ division, isActive: true }).sort({ createdAt: -1 })
+        || await AcademicCalendar.findOne({ division }).sort({ createdAt: -1 });
+
+    if (!calendar || !calendar.fileUrl) {
+      return res.status(404).json({ message: 'Academic calendar file not found' });
+    }
+
+    const upstream = await fetchAssetResponse(calendar.fileUrl);
+
+    if (!upstream.ok) {
+      return res.status(upstream.status || 502).json({
+        message: `Unable to retrieve calendar file from storage (status ${upstream.status}).`,
+      });
+    }
+
+    const contentType =
+      upstream.headers.get('content-type') && !upstream.headers.get('content-type').includes('octet-stream')
+        ? upstream.headers.get('content-type')
+        : (calendar.fileType === 'pdf' ? 'application/pdf' : 'application/octet-stream');
+
+    const safeFileName = (calendar.fileName || 'Academic-Calendar')
+      .replace(/[^a-zA-Z0-9._-]/g, '_');
+    const finalFileName =
+      calendar.fileType === 'pdf' && !safeFileName.toLowerCase().endsWith('.pdf')
+        ? `${safeFileName}.pdf`
+        : safeFileName;
+
+    const disposition = inline === '1' || inline === 'true' ? 'inline' : 'attachment';
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${finalFileName}"`);
+
+    const arrayBuffer = await upstream.arrayBuffer();
+    res.send(Buffer.from(arrayBuffer));
+  } catch (error) {
+    console.error('Error serving academic calendar download:', error);
+    res.status(500).json({ message: 'Failed to retrieve academic calendar file.' });
+  }
+};
+
+export const downloadExamAttachment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { inline } = req.query;
+    const exam = await Exam.findById(id);
+
+    if (!exam || !exam.attachment) {
+      return res.status(404).json({ message: 'Exam attachment not found' });
+    }
+
+    const upstream = await fetchAssetResponse(exam.attachment);
+    if (!upstream.ok) {
+      return res.status(upstream.status || 502).json({
+        message: `Unable to retrieve exam file from storage (status ${upstream.status}).`,
+      });
+    }
+
+    const isPdf = exam.attachment.toLowerCase().includes('.pdf') || (exam.attachmentName || '').toLowerCase().endsWith('.pdf');
+    const contentType =
+      upstream.headers.get('content-type') && !upstream.headers.get('content-type').includes('octet-stream')
+        ? upstream.headers.get('content-type')
+        : (isPdf ? 'application/pdf' : 'application/octet-stream');
+
+    const safeFileName = (exam.attachmentName || 'Exam-Schedule')
+      .replace(/[^a-zA-Z0-9._-]/g, '_');
+    const disposition = inline === '1' || inline === 'true' ? 'inline' : 'attachment';
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeFileName}"`);
+
+    const arrayBuffer = await upstream.arrayBuffer();
+    res.send(Buffer.from(arrayBuffer));
+  } catch (error) {
+    console.error('Error serving exam attachment:', error);
+    res.status(500).json({ message: 'Failed to retrieve exam attachment.' });
   }
 };

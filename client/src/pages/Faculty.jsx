@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { User } from "lucide-react";
+// import { User } from "lucide-react";
 import { cmsService, cmsBus } from "../services/cmsService";
 
 function FacultyCard({ member }) {
   return (
     <div className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all p-6 flex flex-col items-center text-center justify-between border border-slate-200">
       <div className="flex flex-col items-center">
+        {/* Temporarily hidden College faculty profile pictures (no placeholder or broken image links)
         {member.image ? (
           <img src={member.image} alt={member.name} referrerPolicy="no-referrer" className="w-28 h-28 rounded-full object-cover mb-4 border-2 border-[#00AEEF] shadow-sm" />
         ) : (
@@ -13,6 +14,7 @@ function FacultyCard({ member }) {
             <User size={48} className="text-gray-400" />
           </div>
         )}
+        */}
 
         <h3 className="text-lg font-semibold text-primary">{member.name}</h3>
         <p className="text-accent text-xs font-bold mt-0.5">{member.role}</p>

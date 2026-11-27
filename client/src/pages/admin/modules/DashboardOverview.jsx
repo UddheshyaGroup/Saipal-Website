@@ -11,6 +11,8 @@ import {
   TrendingUp,
   ShieldCheck,
   RotateCcw,
+  Calendar,
+  ClipboardList,
 } from "lucide-react";
 
 export default function DashboardOverview({ onNavigate, division }) {
@@ -20,21 +22,24 @@ export default function DashboardOverview({ onNavigate, division }) {
     blogsCount: 0,
     facultyCount: 0,
     faqsCount: 0,
+    examsCount: 0,
   });
 
   const loadStats = async () => {
     try {
-      const [notices, blogs, faculty, faqs] = await Promise.all([
+      const [notices, blogs, faculty, faqs, exams] = await Promise.all([
         cmsService.getNotices(division || "all"),
-        cmsService.getBlogPosts(),
-        cmsService.getFaculty(),
-        faqService.getFaqs("all", false),
+        cmsService.getBlogPosts(division || "all"),
+        cmsService.getFaculty(division || "all"),
+        isSchool ? faqService.getFaqs("all", false) : Promise.resolve([]),
+        !isSchool ? cmsService.getExams("college") : Promise.resolve([]),
       ]);
       setStats({
         noticesCount: notices.length,
         blogsCount: blogs.length,
         facultyCount: faculty.length,
         faqsCount: faqs.length,
+        examsCount: exams.length,
       });
     } catch (err) {
       console.error("Error loading dashboard stats:", err);
@@ -106,13 +111,23 @@ export default function DashboardOverview({ onNavigate, division }) {
           color="bg-emerald-500"
           onClick={() => onNavigate("faculty")}
         />
-        <MetricCard
-          title="Chatbot FAQs"
-          value={stats.faqsCount}
-          icon={HelpCircle}
-          color="bg-amber-500"
-          onClick={() => onNavigate("chatbot")}
-        />
+        {isSchool ? (
+          <MetricCard
+            title="Chatbot FAQs"
+            value={stats.faqsCount}
+            icon={HelpCircle}
+            color="bg-amber-500"
+            onClick={() => onNavigate("chatbot")}
+          />
+        ) : (
+          <MetricCard
+            title="Exam Updates"
+            value={stats.examsCount}
+            icon={ClipboardList}
+            color="bg-amber-500"
+            onClick={() => onNavigate("exams")}
+          />
+        )}
       </div>
 
       {/* Quick Action Modules Grid */}
@@ -146,12 +161,29 @@ export default function DashboardOverview({ onNavigate, division }) {
             icon={TrendingUp}
             onClick={() => onNavigate("programs")}
           />
-          <ShortcutTile
-            title="AI Chatbot Knowledge"
-            desc="Edit predefined Q&A and bot avatar."
-            icon={HelpCircle}
-            onClick={() => onNavigate("chatbot")}
-          />
+          {!isSchool ? (
+            <>
+              <ShortcutTile
+                title="Exams & Schedules"
+                desc="Publish exam routines, notices, and exam news."
+                icon={ClipboardList}
+                onClick={() => onNavigate("exams")}
+              />
+              <ShortcutTile
+                title="Academic Calendar"
+                desc="Upload or replace the public Academic Calendar file."
+                icon={Calendar}
+                onClick={() => onNavigate("academicCalendar")}
+              />
+            </>
+          ) : (
+            <ShortcutTile
+              title="AI Chatbot Knowledge"
+              desc="Edit predefined Q&A and bot avatar."
+              icon={HelpCircle}
+              onClick={() => onNavigate("chatbot")}
+            />
+          )}
           <ShortcutTile
             title="Site Settings & Info"
             desc="Update phone numbers, emails & hours."

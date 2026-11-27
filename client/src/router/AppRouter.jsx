@@ -14,6 +14,8 @@ import SchoolInquiryForm from "../pages/SchoolInquiryForm";
 import Home from "../pages/Home";
 import About from "../pages/About";
 import Programs from "../pages/Programs";
+import CollegeExams from "../pages/CollegeExams";
+import AcademicCalendar from "../pages/AcademicCalendar";
 import Admissions from "../pages/Admissions";
 import Scholarships from "../pages/Scholarships";
 import Faculty from "../pages/Faculty";
@@ -30,6 +32,7 @@ import QuizGame from "../components/Games/QuizGame";
 import DecisionMakingGame from "../components/Games/DecisionMakingGame";
 
 import FaqChatbot from "../components/chatbot/FaqChatbot";
+import WhatsAppWidget from "../components/chatbot/WhatsAppWidget";
 import AdminLogin from "../pages/admin/AdminLogin";
 import AdminLayout from "../pages/admin/AdminLayout";
 import ProtectedRoute from "../components/admin/ProtectedRoute";
@@ -39,6 +42,7 @@ function MainLayout() {
   usePageTitle();
   const isGatewayPage = location.pathname === "/";
   const isAdminPage = location.pathname.startsWith("/admin");
+  const isSchoolSection = location.pathname.startsWith("/school");
 
   return (
     <>
@@ -69,6 +73,9 @@ function MainLayout() {
         <Route path="/college" element={<Home />} />
         <Route path="/college/about" element={<About />} />
         <Route path="/college/programs" element={<Programs />} />
+        <Route path="/college/exams" element={<CollegeExams />} />
+        <Route path="/college/exam" element={<CollegeExams />} />
+        <Route path="/college/academic-calendar" element={<AcademicCalendar />} />
         <Route path="/college/admissions" element={<Admissions />} />
         <Route path="/college/scholarships" element={<Scholarships />} />
         <Route path="/college/faculty" element={<Faculty />} />
@@ -83,6 +90,9 @@ function MainLayout() {
         {/* Shared / Legacy Fallback Routes */}
         <Route path="/about" element={<About />} />
         <Route path="/programs" element={<Programs />} />
+        <Route path="/exams" element={<CollegeExams />} />
+        <Route path="/exam" element={<CollegeExams />} />
+        <Route path="/academic-calendar" element={<AcademicCalendar />} />
         <Route path="/admissions" element={<Admissions />} />
         <Route path="/scholarships" element={<Scholarships />} />
         <Route path="/faculty" element={<Faculty />} />
@@ -107,7 +117,10 @@ function MainLayout() {
         />
       </Routes>
 
-      {!isGatewayPage && !isAdminPage && <FaqChatbot />}
+      {/* Saipal AI bot commented out for College section and replaced with floating WhatsApp widget; School section keeps FaqChatbot */}
+      {/* {!isGatewayPage && !isAdminPage && !isSchoolSection && <FaqChatbot />} */}
+      {!isGatewayPage && !isAdminPage && isSchoolSection && <FaqChatbot />}
+      {!isGatewayPage && !isAdminPage && !isSchoolSection && <WhatsAppWidget />}
       {!isGatewayPage && !isAdminPage && <Footer />}
     </>
   );

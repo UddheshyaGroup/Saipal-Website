@@ -62,16 +62,36 @@ export default function Home() {
     <main className="overflow-x-hidden">
       {/* ================= HERO SECTION ================= */}
       <section className="relative min-h-[88vh] flex items-center overflow-hidden bg-slate-950">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
+        {/* Background Video (Existing Virtual Tour Video: auto-playing, muted, looping) */}
+        <div className="absolute inset-0 z-0 overflow-hidden bg-slate-950">
+          {/* Fallback campus image while video initializes */}
           <img
             src="/hero.jpeg"
-            alt="Saipal Academy campus"
-            className="w-full h-full object-cover object-center brightness-105 contrast-105"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          {/* Same gradient effects as School hero */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#2E3192]/95 via-[#2E3192]/80 to-[#2E3192]/40" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/40" />
+          <div
+            className="absolute inset-0 overflow-hidden pointer-events-none"
+            style={{ containerType: "size" }}
+          >
+            <iframe
+              src="https://www.youtube.com/embed/o267a1-fCjQ?autoplay=1&mute=1&loop=1&playlist=o267a1-fCjQ&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0"
+              title="Saipal Academy Virtual Tour Background"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none scale-[1.12]"
+              style={{
+                border: 0,
+                width: "max(100cqw, 177.78cqh)",
+                height: "max(100cqh, 56.25cqw)",
+              }}
+            />
+          </div>
+          {/* Gradient Overlays for readable text contrast */}
+          <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#2E3192]/90 via-[#2E3192]/75 to-[#2E3192]/45" />
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-black/45" />
         </div>
 
         {/* Content: 2-column */}
@@ -105,10 +125,10 @@ export default function Home() {
               {/* Buttons */}
               <div className="flex flex-wrap gap-4 pt-2">
                 <Link
-                  to="/college/admissions"
+                  to="/college/enquiry"
                   className="bg-[#00AEEF] hover:bg-white hover:text-[#00AEEF] text-white font-bold px-5 py-3 rounded-xl shadow-xl hover:scale-105 transition-all text-xs sm:text-sm group flex items-center gap-2"
                 >
-                  Apply Now
+                  Inquire Now
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </Link>
                 <Link
@@ -592,10 +612,10 @@ export default function Home() {
             </p>
 
             <Link
-              to="/admissions"
+              to="/college/enquiry"
               className="inline-flex items-center justify-center rounded-xl bg-accent px-10 py-4 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:brightness-110"
             >
-              Apply Now
+              Inquire Now
             </Link>
           </div>
         </div>
@@ -694,10 +714,10 @@ function ProgramCard({ image, query, title, description }) {
             Learn More
           </Link>
           <Link
-            to="/admissions"
+            to="/college/enquiry"
             className="w-full bg-accent text-white px-5 py-3 rounded-md font-semibold hover:opacity-90 transition"
           >
-            Apply Now
+            Inquire Now
           </Link>
         </div>
       </div>

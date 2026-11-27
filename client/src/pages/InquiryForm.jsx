@@ -7,18 +7,10 @@ import { emailService } from "../services/emailService";
 export default function InquiryForm() {
     const [formData, setFormData] = useState({
         fullName: "",
-        role: "",
-        studentName: "",
-        program: "",
-        grade: "",
-        phone: "",
         email: "",
-        address: "",
-        purpose: "",
+        mobile: "",
+        contact: "",
         message: "",
-        mode: "",
-        dateTime: "",
-        source: "",
     });
 
     const [status, setStatus] = useState({
@@ -38,27 +30,19 @@ export default function InquiryForm() {
         if (resStatus === 200) {
             setStatus({
                 submitting: false,
-                info: { error: false, msg: msg },
+                info: { error: false, msg },
             });
             setFormData({
                 fullName: "",
-                role: "",
-                studentName: "",
-                program: "",
-                grade: "",
-                phone: "",
                 email: "",
-                address: "",
-                purpose: "",
+                mobile: "",
+                contact: "",
                 message: "",
-                mode: "",
-                dateTime: "",
-                source: "",
             });
         } else {
             setStatus({
                 submitting: false,
-                info: { error: true, msg: msg },
+                info: { error: true, msg },
             });
         }
     };
@@ -67,21 +51,13 @@ export default function InquiryForm() {
         e.preventDefault();
         setStatus((prevStatus) => ({ ...prevStatus, submitting: true }));
 
-        const subject = `New Inquiry Form Submission from ${formData.fullName}`;
+        const subject = `New College Inquiry from ${formData.fullName}`;
         const htmlContent = `
-            <h3>New Inquiry Submission</h3>
+            <h3>New College Inquiry Submission</h3>
             <p><strong>Full Name:</strong> ${formData.fullName}</p>
-            <p><strong>Role:</strong> ${formData.role}</p>
-            <p><strong>Student Name:</strong> ${formData.studentName}</p>
-            <p><strong>Program:</strong> ${formData.program}</p>
-            <p><strong>Grade:</strong> ${formData.grade}</p>
-            <p><strong>Phone:</strong> ${formData.phone}</p>
             <p><strong>Email:</strong> ${formData.email}</p>
-            <p><strong>Address:</strong> ${formData.address}</p>
-            <p><strong>Purpose:</strong> ${formData.purpose}</p>
-            <p><strong>Mode:</strong> ${formData.mode}</p>
-            <p><strong>Preferred Date/Time:</strong> ${formData.dateTime}</p>
-            <p><strong>Source:</strong> ${formData.source}</p>
+            <p><strong>Mobile:</strong> ${formData.mobile}</p>
+            <p><strong>Contact:</strong> ${formData.contact || "N/A"}</p>
             <p><strong>Message:</strong></p>
             <p>${formData.message}</p>
         `;
@@ -96,27 +72,20 @@ export default function InquiryForm() {
                     subject,
                     from_name: formData.fullName,
                     from_email: formData.email,
-                    role: formData.role,
-                    student_name: formData.studentName,
-                    program: formData.program,
-                    grade: formData.grade,
-                    phone: formData.phone,
-                    address: formData.address,
-                    purpose: formData.purpose,
-                    mode: formData.mode,
-                    date_time: formData.dateTime,
-                    source: formData.source,
+                    mobile: formData.mobile,
+                    phone: formData.mobile,
+                    contact: formData.contact || "N/A",
                     message: formData.message,
-                }
+                },
             });
-            handleResponse(200, "Inquiry submitted successfully!");
+            handleResponse(200, "Inquiry submitted successfully! Our team will contact you shortly.");
         } catch (error) {
             handleResponse(500, error.message || "An error occurred. Please try again later.");
         }
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans">
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 py-12 font-sans">
             <AnimatePresence>
                 {status.info.msg && (
                     <Toast
@@ -127,111 +96,81 @@ export default function InquiryForm() {
                 )}
             </AnimatePresence>
 
-            <div className="w-full max-w-3xl bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10">
-                <h1 className=" flex items-center justify-center text-2xl sm:text-3xl font-bold text-primary mb-2">
-                    Inquiry Form
-                </h1>
+            <div className="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10">
+                <div className="text-center space-y-2 mb-6">
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#00AEEF]">
+                        Saipal College (+2 & Cambridge A-Levels)
+                    </span>
+                    <h1 className="text-2xl sm:text-3xl font-bold text-primary">
+                        Inquire Now
+                    </h1>
+                    <p className="text-sm text-slate-500">
+                        Have questions about programs, admissions, or scholarships? Send us an inquiry and we will get back to you.
+                    </p>
+                </div>
 
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    <Input
+                        label="Full Name *"
+                        name="fullName"
+                        type="text"
+                        placeholder="Enter your full name"
+                        value={formData.fullName}
+                        onChange={handleChange}
+                        required
+                    />
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-                    {/* Applicant Info */}
+                    <Input
+                        label="Email *"
+                        name="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                    />
+
                     <div className="grid sm:grid-cols-2 gap-4">
-                        <Input label="Full Name" name="fullName" value={formData.fullName} onChange={handleChange} required />
+                        <Input
+                            label="Mobile *"
+                            name="mobile"
+                            type="tel"
+                            placeholder="e.g. 98XXXXXXXX"
+                            value={formData.mobile}
+                            onChange={handleChange}
+                            required
+                        />
 
-                        <div>
-                            <label className="block text-sm font-semibold mb-1">Are you a</label>
-                            <select name="role" value={formData.role} onChange={handleChange} required className="input">
-                                <option value="">Select</option>
-                                <option>Student</option>
-                                <option>Parent / Guardian</option>
-                            </select>
-                        </div>
-
-                        <Input label="Student’s Name" name="studentName" value={formData.studentName} onChange={handleChange} />
-
-                        <div>
-                            <label className="block text-sm font-semibold mb-1">Program of Interest</label>
-                            <select name="program" value={formData.program} onChange={handleChange} required className="input">
-                                <option value="">Select</option>
-                                <option>A-Levels</option>
-                                <option>+2</option>
-                                <option>School level</option>
-                            </select>
-                        </div>
-
-                        <Input label="Grade" name="grade" value={formData.grade} onChange={handleChange} />
+                        <Input
+                            label="Contact"
+                            name="contact"
+                            type="text"
+                            placeholder="Alternate / Guardian contact"
+                            value={formData.contact}
+                            onChange={handleChange}
+                        />
                     </div>
 
-                    {/* Contact */}
-                    <div className="grid sm:grid-cols-2 gap-4">
-                        <Input label="Mobile Number" name="phone" value={formData.phone} onChange={handleChange} required />
-                        <Input label="Email Address" name="email" type="email" value={formData.email} onChange={handleChange} />
-                        <Input label="Home Address" name="address" value={formData.address} onChange={handleChange} className="sm:col-span-2" />
-                    </div>
-
-                    {/* Purpose */}
                     <div>
-                        <label className="block text-sm font-semibold mb-1">Purpose of Inquiry</label>
-                        <select name="purpose" value={formData.purpose} onChange={handleChange} required className="input">
-                            <option value="">Select</option>
-                            <option>Admission Information</option>
-                            <option>Course Details</option>
-                            <option>Fees & Scholarships</option>
-                            <option>Transfer / Migration</option>
-                            <option>Academic Counseling</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-
-                    {/* Message */}
-                    <div>
-                        <label className="block text-sm font-semibold mb-1">Inquiry Details</label>
+                        <label className="block text-sm font-semibold mb-1">Message *</label>
                         <textarea
                             name="message"
                             value={formData.message}
                             rows="4"
                             onChange={handleChange}
+                            required
                             className="input resize-none"
-                            placeholder="Briefly explain what you want to discuss..."
+                            placeholder="Write your inquiry or questions..."
                         />
                     </div>
 
-                    {/* Meeting */}
-                    <div className="grid sm:grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-semibold mb-1">Preferred Mode</label>
-                            <select name="mode" value={formData.mode} onChange={handleChange} className="input">
-                                <option value="">Select</option>
-                                <option>In-person meeting</option>
-                                <option>Phone call</option>
-                                <option>Online meeting</option>
-                            </select>
-                        </div>
-
-                        <Input label="Preferred Date & Time" name="dateTime" type="datetime-local" value={formData.dateTime} onChange={handleChange} />
-                    </div>
-
-                    {/* Source */}
-                    <div>
-                        <label className="block text-sm font-semibold mb-1">How did you hear about Saipal School?</label>
-                        <select name="source" value={formData.source} onChange={handleChange} className="input">
-                            <option value="">Select</option>
-                            <option>Friends / Family</option>
-                            <option>Social Media</option>
-                            <option>Website</option>
-                            <option>School Visit</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-
-                    {/* Submit */}
-                    <div className="pt-4">
+                    <div className="pt-2">
                         <button
                             type="submit"
                             disabled={status.submitting}
-                            className={`w-full bg-primary hover:bg-accent transition text-white font-semibold py-3 rounded-xl shadow-md ${status.submitting ? "opacity-50 cursor-not-allowed" : ""}`}
+                            className={`w-full bg-primary hover:bg-accent transition text-white font-semibold py-3.5 rounded-xl shadow-md ${status.submitting ? "opacity-50 cursor-not-allowed" : ""}`}
                         >
-                            {status.submitting ? "Submitting..." : "Submit Inquiry"}
+                            {status.submitting ? "Submitting..." : "Inquire Now"}
                         </button>
                     </div>
                 </form>
@@ -239,6 +178,3 @@ export default function InquiryForm() {
         </div>
     );
 }
-
-<Input />
-

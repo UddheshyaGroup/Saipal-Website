@@ -156,7 +156,10 @@ export default function FacultyManager({ division = "school" }) {
         {faculty.map((member, i) => (
           <div key={member.id || i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col justify-between p-5 space-y-4">
             <div className="space-y-3 text-center">
-              <img src={member.image} alt={member.name} referrerPolicy="no-referrer" className="w-24 h-24 rounded-full object-cover mx-auto shadow-md border-2 border-[#00AEEF]" />
+              {/* College faculty profile pictures temporarily hidden */}
+              {isSchool && member.image && (
+                <img src={member.image} alt={member.name} referrerPolicy="no-referrer" className="w-24 h-24 rounded-full object-cover mx-auto shadow-md border-2 border-[#00AEEF]" />
+              )}
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-base">{member.name}</h3>
                 <p className="text-xs text-[#00AEEF] font-semibold">{member.role}</p>
@@ -248,8 +251,8 @@ export default function FacultyManager({ division = "school" }) {
                       value={form.image}
                       onChange={(e) => { setForm({ ...form, image: e.target.value }); setImagePreview(e.target.value); }}
                       className="input"
-                      placeholder="https://..."
-                      required={imageMode === "url"}
+                      placeholder={isSchool ? "https://..." : "https://... (optional — hidden for College)"}
+                      required={isSchool && imageMode === "url"}
                     />
                     {form.image && (
                       <img

@@ -30,6 +30,59 @@ const makeUploader = (folder, { maxSizeMB = 5, formats = ['jpg', 'jpeg', 'png', 
   });
 };
 
+// Document + Image uploader (stores PDFs as 'raw' so public delivery works reliably)
+const makeDocumentUploader = (folder, { maxSizeMB = 15 } = {}) => {
+  const allowedMimes = [
+    'application/pdf',
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/gif',
+    'image/webp',
+  ];
+
+  const storage = new CloudinaryStorage({
+    cloudinary,
+    params: async (req, file) => {
+      const isPdf =
+        file.mimetype === 'application/pdf' ||
+        file.originalname?.toLowerCase().endsWith('.pdf');
+
+      const baseName = (file.originalname || 'file')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .slice(0, 60);
+
+      if (isPdf) {
+        return {
+          folder,
+          resource_type: 'raw',
+          public_id: `${Date.now()}-${baseName}.pdf`,
+        };
+      }
+
+      return {
+        folder,
+        resource_type: 'image',
+        allowed_formats: ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+        public_id: `${Date.now()}-${baseName}`,
+      };
+    },
+  });
+
+  return multer({
+    storage,
+    limits: { fileSize: maxSizeMB * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+      if (allowedMimes.includes(file.mimetype) || file.originalname?.toLowerCase().endsWith('.pdf')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only PDF and image files (JPG, PNG, WEBP, GIF) are allowed.'));
+      }
+    },
+  });
+};
+
 // ─────────────────────────────────────────────────────────────────
 // Organised upload instances — one per feature area
 // Folder structure under saipal_media:
@@ -70,6 +123,12 @@ const uploadGallery = makeUploader('saipal_media/gallery', { maxSizeMB: 10 });
 // Reviews / Testimonials
 const uploadReview = makeUploader('saipal_media/reviews', { maxSizeMB: 5 });
 
+// Exams (schedules, notices, routines — PDFs + images)
+const uploadExam = makeDocumentUploader('saipal_media/exams', { maxSizeMB: 10 });
+
+// Academic Calendar (PDFs + images)
+const uploadCalendar = makeDocumentUploader('saipal_media/calendar', { maxSizeMB: 15 });
+
 // ─────────────────────────────────────────────────────────────────
 // Legacy generic uploader (kept for any routes not yet migrated)
 // ─────────────────────────────────────────────────────────────────
@@ -94,6 +153,8 @@ export {
   uploadProgram,
   uploadGallery,
   uploadReview,
+  uploadExam,
+  uploadCalendar,
 };
 
 // ─────────────────────────────────────────────────────────────────
@@ -109,14 +170,19 @@ export const destroyCloudinaryAsset = async (url, resourceType = 'image') => {
   try {
     // Cloudinary URLs look like:
     //   https://res.cloudinary.com/<cloud>/image/upload/v1234/saipal_media/folder/filename.jpg
-    //   https://res.cloudinary.com/<cloud>/raw/upload/saipal_media/folder/file.pdf
-    const match = url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);
+    //   https://res.cloudinary.com/<cloud>/raw/upload/v1234/saipal_media/folder/file.pdf
+    const isRaw = resourceType === 'raw' || url.includes('/raw/upload/');
+    const resolvedType = isRaw ? 'raw' : resourceType;
+
+    const match = isRaw
+      ? url.match(/\/upload\/(?:v\d+\/)?(.+?)$/)
+      : url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);
     if (!match) return;
 
-    const publicId = match[1]; // e.g. "saipal_media/faculty/college/abc123"
+    const publicId = match[1];
 
-    await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
-    console.log(`[Cloudinary] Deleted: ${publicId}`);
+    await cloudinary.uploader.destroy(publicId, { resource_type: resolvedType });
+    console.log(`[Cloudinary] Deleted (${resolvedType}): ${publicId}`);
   } catch (err) {
     // Never fail the main request due to cleanup errors
     console.warn(`[Cloudinary] Failed to delete asset (${url}):`, err.message);

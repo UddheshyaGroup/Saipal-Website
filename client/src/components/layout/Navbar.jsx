@@ -119,10 +119,10 @@ export default function Navbar() {
           {/* Right Side Buttons */}
           <div className="flex items-center gap-3">
             <NavLink
-              to={isSchoolSection ? "/school/admissions" : "/college/admissions"}
+              to={isSchoolSection ? "/school/admissions" : "/college/enquiry"}
               className="bg-[#00AEEF] text-white font-bold px-4 py-2 text-xs sm:text-sm rounded-xl hover:opacity-90 transition shadow-sm hidden sm:block"
             >
-              Apply Now
+              {isSchoolSection ? "Apply Now" : "Inquire Now"}
             </NavLink>
 
             {/* Desktop Hamburger */}
@@ -345,6 +345,18 @@ export default function Navbar() {
                         </div>
 
                         <DrawerLink
+                          to="/college/exams"
+                          label="College Exams"
+                          onClick={() => setDesktopMenuOpen(false)}
+                          active={location.pathname === "/college/exams" || location.pathname === "/college/exam" || location.pathname === "/exams"}
+                        />
+                        <DrawerLink
+                          to="/college/academic-calendar"
+                          label="Academic Calendar"
+                          onClick={() => setDesktopMenuOpen(false)}
+                          active={location.pathname === "/college/academic-calendar" || location.pathname === "/academic-calendar"}
+                        />
+                        <DrawerLink
                           to="/college/scholarships"
                           label="College Scholarships"
                           onClick={() => setDesktopMenuOpen(false)}
@@ -418,11 +430,11 @@ export default function Navbar() {
                 {/* Drawer Footer CTA */}
                 <div className="p-6 bg-gray-50/50">
                   <NavLink
-                    to={isSchoolSection ? "/school/admissions" : "/college/admissions"}
+                    to={isSchoolSection ? "/school/admissions" : "/college/enquiry"}
                     onClick={() => setDesktopMenuOpen(false)}
                     className="flex items-center justify-center w-full bg-[#00AEEF] text-white py-3.5 rounded-xl font-bold shadow-lg hover:scale-[1.01] transition"
                   >
-                    Apply Now
+                    {isSchoolSection ? "Apply Now" : "Inquire Now"}
                   </NavLink>
                 </div>
               </motion.div>
@@ -574,11 +586,25 @@ export default function Navbar() {
                       College Programs
                     </NavLink>
                     <NavLink
-                      to="/college/admissions"
+                      to="/college/exams"
                       onClick={() => setMobileOpen(false)}
                       className="px-4 py-2.5 rounded-xl text-slate-700 font-semibold hover:bg-slate-50"
                     >
-                      College Admissions
+                      College Exams
+                    </NavLink>
+                    <NavLink
+                      to="/college/academic-calendar"
+                      onClick={() => setMobileOpen(false)}
+                      className="px-4 py-2.5 rounded-xl text-slate-700 font-semibold hover:bg-slate-50"
+                    >
+                      Academic Calendar
+                    </NavLink>
+                    <NavLink
+                      to="/college/scholarships"
+                      onClick={() => setMobileOpen(false)}
+                      className="px-4 py-2.5 rounded-xl text-slate-700 font-semibold hover:bg-slate-50"
+                    >
+                      College Scholarships
                     </NavLink>
                     <NavLink
                       to="/college/faculty"
@@ -615,16 +641,23 @@ export default function Navbar() {
                     >
                       College Contact
                     </NavLink>
+                    <NavLink
+                      to="/college/enquiry"
+                      onClick={() => setMobileOpen(false)}
+                      className="px-4 py-2.5 rounded-xl text-slate-700 font-semibold hover:bg-slate-50"
+                    >
+                      College Inquiry Form
+                    </NavLink>
                   </>
                 )}
 
                 <div className="pt-3">
                   <NavLink
-                    to={isSchoolSection ? "/school/admissions" : "/college/admissions"}
+                    to={isSchoolSection ? "/school/admissions" : "/college/enquiry"}
                     className="flex items-center justify-center w-full bg-[#00AEEF] text-white py-3 rounded-xl font-bold shadow-md"
                     onClick={() => setMobileOpen(false)}
                   >
-                    Apply Now
+                    {isSchoolSection ? "Apply Now" : "Inquire Now"}
                   </NavLink>
                 </div>
               </nav>

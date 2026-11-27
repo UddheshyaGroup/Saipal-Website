@@ -127,7 +127,7 @@ export function ScholarshipCTA({
     title,
     description,
     link = "/scholarships",
-    buttonText = "Apply Now",
+    buttonText = "Inquire Now",
 }) {
     return (
         <section className="mt-8 p-10 sm:p-14 bg-accent rounded-3xl text-center text-white shadow-lg">
