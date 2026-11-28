@@ -21,12 +21,31 @@ import {
   FaQuoteLeft,
 } from "react-icons/fa";
 
+const COLLEGE_POPUPS = [
+  {
+    id: "ieee-exhibition-2026",
+    src: "/popup-notice.jpg",
+    alt: "International Education Excellence Exhibition (IEEE) 2026",
+  },
+  {
+    id: "term-exam-results-2026",
+    src: "/popup-result.jpg",
+    alt: "NEB Grades 11 & 12: First Term Examination Results & Parent-Teacher Meeting",
+  },
+];
+
 export default function Home() {
+  const [popupIndex, setPopupIndex] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
   const [notices, setNotices] = useState([]);
   const [tickers, setTickers] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
+
+  const currentPopup = popupIndex < COLLEGE_POPUPS.length ? COLLEGE_POPUPS[popupIndex] : null;
+  const handleClosePopup = () => {
+    setPopupIndex((prev) => prev + 1);
+  };
 
   const loadCmsData = async () => {
     const [n, t, p, tm] = await Promise.all([
@@ -47,15 +66,24 @@ export default function Home() {
 
   // Esc key support
   useEffect(() => {
-    const close = (e) => e.key === "Escape" && setTourOpen(false);
+    const close = (e) => {
+      if (e.key === "Escape") {
+        setTourOpen(false);
+        setPopupIndex((prev) => (prev < COLLEGE_POPUPS.length ? prev + 1 : prev));
+      }
+    };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
 
   // Disable background scroll when open
   useEffect(() => {
-    document.body.style.overflow = tourOpen ? "hidden" : "auto";
-  }, [tourOpen]);
+    const hasPopup = popupIndex < COLLEGE_POPUPS.length;
+    document.body.style.overflow = (tourOpen || hasPopup) ? "hidden" : "auto";
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [tourOpen, popupIndex]);
 
   const activeTickerText = tickers.filter(t => t.isActive).map(t => t.text).join(" • ");
 
@@ -768,6 +796,71 @@ export default function Home() {
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen
               ></iframe>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ================= NOTICE POPUP MODAL (SEQUENTIAL) ================= */}
+      <AnimatePresence mode="wait">
+        {currentPopup && (
+          <motion.div
+            key={currentPopup.id}
+            onClick={handleClosePopup}
+            className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <motion.div
+              className="relative max-w-[92vw] sm:max-w-md md:max-w-lg lg:max-w-xl max-h-[92vh] flex flex-col items-center"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ scale: 0.9, opacity: 0, y: 15 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 15 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              {/* Close Button */}
+              <button
+                onClick={handleClosePopup}
+                className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 z-20 bg-white text-slate-800 hover:text-red-600 hover:bg-slate-100 p-2 sm:p-2.5 rounded-full shadow-2xl border border-slate-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-accent hover:scale-110 active:scale-95 cursor-pointer"
+                aria-label="Close Notice Popup"
+                title="Close"
+              >
+                <FaTimes className="text-base sm:text-lg" />
+              </button>
+
+              {/* Progress pill: Notice 1 of 2 */}
+              <div className="mb-2.5 flex items-center gap-2">
+                <span className="bg-white/20 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full border border-white/25 shadow">
+                  Notice {popupIndex + 1} of {COLLEGE_POPUPS.length}
+                </span>
+                {popupIndex === 0 && (
+                  <span className="text-white/70 text-[11px] sm:text-xs font-medium hidden sm:inline">
+                    (Next notice will follow)
+                  </span>
+                )}
+              </div>
+
+              {/* Responsive Image Container */}
+              <div className="relative overflow-hidden rounded-2xl shadow-2xl bg-white border border-white/20">
+                <img
+                  src={currentPopup.src}
+                  alt={currentPopup.alt}
+                  className="w-auto h-auto max-w-full max-h-[76vh] sm:max-h-[78vh] object-contain rounded-2xl select-none"
+                />
+              </div>
+
+              {/* Action Button below image */}
+              <div className="mt-3 flex items-center gap-3">
+                <button
+                  onClick={handleClosePopup}
+                  className="bg-white/25 hover:bg-white/35 text-white text-xs sm:text-sm px-4 py-1.5 rounded-full backdrop-blur-md font-semibold transition border border-white/30 cursor-pointer shadow-md"
+                >
+                  {popupIndex < COLLEGE_POPUPS.length - 1 ? "Next Notice (1/2) →" : "Close Notice (2/2)"}
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}
