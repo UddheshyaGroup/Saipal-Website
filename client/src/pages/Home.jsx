@@ -27,11 +27,6 @@ const COLLEGE_POPUPS = [
     src: "/popup-notice.jpg",
     alt: "International Education Excellence Exhibition (IEEE) 2026",
   },
-  {
-    id: "term-exam-results-2026",
-    src: "/popup-result.jpg",
-    alt: "NEB Grades 11 & 12: First Term Examination Results & Parent-Teacher Meeting",
-  },
 ];
 
 export default function Home() {
@@ -831,24 +826,26 @@ export default function Home() {
                 <FaTimes className="text-base sm:text-lg" />
               </button>
 
-              {/* Progress pill: Notice 1 of 2 */}
-              <div className="mb-2.5 flex items-center gap-2">
-                <span className="bg-white/20 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full border border-white/25 shadow">
-                  Notice {popupIndex + 1} of {COLLEGE_POPUPS.length}
-                </span>
-                {popupIndex === 0 && (
-                  <span className="text-white/70 text-[11px] sm:text-xs font-medium hidden sm:inline">
-                    (Next notice will follow)
+              {/* Progress pill when multiple popups exist */}
+              {COLLEGE_POPUPS.length > 1 && (
+                <div className="mb-2.5 flex items-center gap-2">
+                  <span className="bg-white/20 backdrop-blur-md text-white text-[11px] sm:text-xs font-semibold px-3 py-1 rounded-full border border-white/25 shadow">
+                    Notice {popupIndex + 1} of {COLLEGE_POPUPS.length}
                   </span>
-                )}
-              </div>
+                  {popupIndex < COLLEGE_POPUPS.length - 1 && (
+                    <span className="text-white/70 text-[11px] sm:text-xs font-medium hidden sm:inline">
+                      (Next notice will follow)
+                    </span>
+                  )}
+                </div>
+              )}
 
               {/* Responsive Image Container */}
               <div className="relative overflow-hidden rounded-2xl shadow-2xl bg-white border border-white/20">
                 <img
                   src={currentPopup.src}
                   alt={currentPopup.alt}
-                  className="w-auto h-auto max-w-full max-h-[76vh] sm:max-h-[78vh] object-contain rounded-2xl select-none"
+                  className="w-auto h-auto max-w-full max-h-[82vh] object-contain rounded-2xl select-none"
                 />
               </div>
 
@@ -858,7 +855,9 @@ export default function Home() {
                   onClick={handleClosePopup}
                   className="bg-white/25 hover:bg-white/35 text-white text-xs sm:text-sm px-4 py-1.5 rounded-full backdrop-blur-md font-semibold transition border border-white/30 cursor-pointer shadow-md"
                 >
-                  {popupIndex < COLLEGE_POPUPS.length - 1 ? "Next Notice (1/2) →" : "Close Notice (2/2)"}
+                  {popupIndex < COLLEGE_POPUPS.length - 1
+                    ? `Next Notice (${popupIndex + 1}/${COLLEGE_POPUPS.length}) →`
+                    : "Close Notice"}
                 </button>
               </div>
             </motion.div>
