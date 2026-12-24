@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { FaTimes, FaStar, FaChevronDown } from "react-icons/fa";
 import { cmsService, cmsBus } from "../services/cmsService";
+import OnlineClassPopup from "../components/layout/OnlineClassPopup";
 import {
   SCHOOL_LEVELS,
   SCHOOL_FACILITIES,
@@ -66,6 +67,7 @@ export default function SchoolHome() {
 
   return (
     <main className="overflow-x-hidden bg-slate-50 font-sans text-slate-800">
+      <OnlineClassPopup />
       {/* ================= HERO SECTION (SLIDING BG) ================= */}
       <section className="relative min-h-[85vh] flex items-center overflow-hidden bg-slate-950">
         {/* Background Images Carousel */}

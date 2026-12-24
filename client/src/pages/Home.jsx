@@ -2,6 +2,7 @@ import { motion, useInView, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { cmsService, cmsBus } from "../services/cmsService";
+import OnlineClassPopup from "../components/layout/OnlineClassPopup";
 import {
   FaGraduationCap,
   FaChalkboardTeacher,
@@ -64,6 +65,7 @@ export default function Home() {
 
   return (
     <main className="overflow-x-hidden">
+      <OnlineClassPopup />
       {/* ================= HERO SECTION ================= */}
       <section className="relative min-h-[88vh] flex items-center overflow-hidden bg-slate-950">
         {/* Background Video (Existing Virtual Tour Video: auto-playing, muted, looping) */}
