@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import OnlineClassPopup from "../components/layout/OnlineClassPopup";
+import HomePopups from "../components/layout/HomePopups";
 
 /* ─── HALF PANEL ─── */
 function Half({
@@ -175,7 +175,7 @@ export default function GatewayHome() {
 
   return (
     <div className="relative flex flex-col md:flex-row min-h-screen overflow-hidden bg-slate-950">
-      <OnlineClassPopup />
+      <HomePopups />
       {/* ════ ONLY THE LOGO IN TOP HEADER ════ */}
       <header className="absolute top-0 inset-x-0 z-50 flex items-center justify-center h-20 pointer-events-none">
         <a href="/" aria-label="Saipal Academy" className="pointer-events-auto">

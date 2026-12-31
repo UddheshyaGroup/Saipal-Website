@@ -6,22 +6,27 @@ import { X, ArrowRight, QrCode } from "lucide-react";
 export const ONLINE_CLASS_REGISTER_URL =
   "https://docs.google.com/forms/d/e/1FAIpQLSfgMwr1RTaLM4MEHGcppEPP0qM97Y1sgC8n77hiEjjquGTKCw/viewform";
 
-export default function OnlineClassPopup() {
+export default function OnlineClassPopup({ onClose }) {
   const [isOpen, setIsOpen] = useState(true);
+
+  const handleClose = () => {
+    setIsOpen(false);
+    if (onClose) onClose();
+  };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") handleClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  });
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          onClick={() => setIsOpen(false)}
+          onClick={handleClose}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -38,7 +43,7 @@ export default function OnlineClassPopup() {
             {/* Close Button */}
             <button
               type="button"
-              onClick={() => setIsOpen(false)}
+              onClick={handleClose}
               aria-label="Close popup"
               className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center shadow-lg transition cursor-pointer"
             >
@@ -65,7 +70,7 @@ export default function OnlineClassPopup() {
                 href={ONLINE_CLASS_REGISTER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => setIsOpen(false)}
+                onClick={handleClose}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#00AEEF] hover:bg-[#2E3192] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition whitespace-nowrap"
               >
                 Click Here to Register
